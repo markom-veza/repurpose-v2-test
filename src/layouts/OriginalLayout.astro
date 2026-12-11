@@ -1,0 +1,53 @@
+---
+// Layout for both homepage versions: the 1:1 rebuild of the live site (/original) and the updated page (/updated).
+// Uses the site's own Webflow CSS, served untouched from public/original/css (NOT Tailwind, and not
+// passed through Vite, which rewrites some of Webflow's rules), so the brand system
+// (BDO Grotesk, #f9680a orange, #045255 turquoise, spacing, fluid type) renders identically.
+import '@phosphor-icons/web/regular';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Which Webflow CSS build to load: the live site's (/original) or the client's staging build (/updated). */
+  css?: 'original' | 'updated';
+  /** V2 pages (/v2, /platform): also load public/v2/css/v2.css (V2 header + platform page styles). */
+  v2?: boolean;
+}
+
+const {
+  title = 'Plastic Recovery Claims and Packaging Compliance Platform',
+  description = 'Leading packaging sustainability and compliance platform for consumer companies to streamline EPR compliance and make credible sustainability claims.',
+  css = 'original',
+  v2 = false,
+} = Astro.props;
+const cssBase = `/${css}/css`;
+---
+
+<!doctype html>
+<html lang="en" class="w-mod-js" data-site={css}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/original/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/original/favicon-256.png" />
+    <link rel="preload" href="/original/fonts/BDOGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href={`${cssBase}/webflow-shared.css`} />
+    <link rel="stylesheet" href={`${cssBase}/webflow-page.css`} />
+    <link rel="stylesheet" href={`${cssBase}/webflow-embeds.css`} />
+    <link rel="stylesheet" href="/original/css/rebuild.css" />
+    {css === 'updated' && <link rel="stylesheet" href="/updated/css/updated.css" />}
+    {v2 && <link rel="stylesheet" href="/v2/css/v2.css" />}
+    <!-- The live site injects Swiper's stylesheet at runtime (after all other CSS); loaded last here to match. -->
+    <link rel="stylesheet" href="/original/css/swiper-bundle.min.css" />
+  </head>
+  <body class="body">
+    <div class="page-wrapper u-minh-100vh">
+      <slot />
+    </div>
+    <script>
+      import '../scripts/original-site.ts';
+    </script>
+  </body>
+</html>

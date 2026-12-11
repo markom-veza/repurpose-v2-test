@@ -1,0 +1,36 @@
+---
+// HOMEPAGE V2 ("V2 homepage" brief, 11 Dec 2026: navigation, homepage and platform overview).
+// = /updated (client staging + C1–C6) with:
+//   Part A  new site-wide header (src/components/v2/Nav.astro), shared with /platform
+//   C3      Plastic Recovery band in the Plastic Impact (teal) accent, linking to the Plastic Recovery Program (TBC)
+//   C5      journey cards 2 and 4 now link to /packaging-compliance and /packaging-simulator-solution
+// Sections V2 changes live in src/components/v2/; unchanged sections import from src/components/updated/.
+import OriginalLayout from '../layouts/OriginalLayout.astro';
+import Banner from '../components/updated/Banner.astro';
+import Nav from '../components/v2/Nav.astro';
+import Hero from '../components/updated/Hero.astro';
+import LogoMarquee from '../components/updated/LogoMarquee.astro';
+import ValueProps from '../components/updated/ValueProps.astro';
+import ComplianceHub from '../components/v2/ComplianceHub.astro';
+import Teams from '../components/updated/Teams.astro';
+import EprJourney from '../components/v2/EprJourney.astro';
+import CaseStudies from '../components/updated/CaseStudies.astro';
+import CTA from '../components/updated/CTA.astro';
+import Footer from '../components/updated/Footer.astro';
+---
+
+<OriginalLayout css="updated" v2>
+  <Banner />
+  <Nav />
+  <main id="main" class="page-main">
+    <Hero />
+    <LogoMarquee />
+    <ValueProps />
+    <ComplianceHub />
+    <Teams />
+    <EprJourney />
+    <CaseStudies />
+    <CTA />
+    <Footer />
+  </main>
+</OriginalLayout>

@@ -1,0 +1,66 @@
+---
+// C5 (NEW): "Where are you in your EPR journey?". Sits between "Built for your entire team" and
+// "Brands that file with confidence". White/neutral background so it doesn't merge with the peach case-study section.
+// Built from existing classes (section, content-text heading block, eyebrow, team-card_content-link);
+// only the 4-card grid uses new rules (public/updated/css/updated.css).
+// V2 brief links: card 1 EPR Snapshot (announcement bar URL), card 2 /packaging-compliance (nav: Reporting),
+// card 4 /packaging-simulator-solution (nav: Scenario planning). Card 3 (Fee forecasting) is a new page: URL TBC (N3).
+const cards = [
+  {
+    title: 'Figuring out if EPR applies to you',
+    body: 'See your obligations and a peer fee range in minutes.',
+    link: 'Get your EPR Snapshot →',
+    href: '/epr-snapshot',
+  },
+  {
+    title: 'You need to report and want to catch up',
+    body: 'Get your data ready and your first reports filed.',
+    link: 'See EPR reporting →',
+    href: '/packaging-compliance',
+  },
+  {
+    title: 'You just filed your first report',
+    body: "Plan next year's budget with a clear fee forecast.",
+    link: 'See fee forecasting →',
+    tbc: 'N3: Fee forecasting URL',
+  },
+  {
+    title: "Reporting's handled, now cutting fees",
+    body: 'Find the packaging changes that lower what you pay.',
+    link: 'See scenario planning →',
+    href: '/packaging-simulator-solution',
+  },
+];
+---
+
+<section class="section pt-0">
+  <div class="w-layout-blockcontainer container w-container">
+    <div class="flex-vertical gap-56 m-gap-40">
+      <div class="content-text">
+        <div class="content-text_items">
+          <div card-anim="" class="content-text_vertical-wrap">
+            <div class="eyebrow">Where to start</div>
+            <div class="content-mx_text-heading w-variant-b3472ac1-29b4-db6b-a8e2-c18f4a5d759c cc-wide">
+              <div class="content-text_heading w-richtext"><h2>Where are you in your EPR journey?</h2></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div card-anim="" class="journey_grid">
+        {
+          cards.map((c) => (
+            <div class="journey_card">
+              <div class="journey_card-text">
+                <h3 class="journey_card-heading">{c.title}</h3>
+                <p class="copy-s">{c.body}</p>
+              </div>
+              <a href={c.href ?? '#'} data-tbc={c.tbc} class="team-card_content-link">
+                {c.link}
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+---
+// 1:1 rebuild of the CURRENT repurpose.global homepage (reference for the side-by-side comparison).
+import OriginalLayout from '../layouts/OriginalLayout.astro';
+import Banner from '../components/original/Banner.astro';
+import Nav from '../components/original/Nav.astro';
+import Hero from '../components/original/Hero.astro';
+import LogoMarquee from '../components/original/LogoMarquee.astro';
+import WhyChoose from '../components/original/WhyChoose.astro';
+import Solutions from '../components/original/Solutions.astro';
+import Teams from '../components/original/Teams.astro';
+import Testimonials from '../components/original/Testimonials.astro';
+import ImpactStories from '../components/original/ImpactStories.astro';
+import CTA from '../components/original/CTA.astro';
+import Footer from '../components/original/Footer.astro';
+---
+
+<OriginalLayout>
+  <Banner />
+  <Nav />
+  <main id="main" class="page-main">
+    <Hero />
+    <LogoMarquee />
+    <WhyChoose />
+    <Solutions />
+    <Teams />
+    <Testimonials />
+    <ImpactStories />
+    <CTA />
+    <Footer />
+  </main>
+</OriginalLayout>

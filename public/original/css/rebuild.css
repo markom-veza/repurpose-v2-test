@@ -1,0 +1,14 @@
+/* Small additions needed by the rebuild (replacements for Webflow/GSAP runtime behaviour). */
+
+/* [card-anim] reveal — mirrors the original GSAP: opacity 0 → 1, y 50px → 0, 0.8s power2.out */
+.rb-reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.rb-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Swiper core styles come from swiper-bundle.min.css, linked last in OriginalLayout (as the live site injects it). */

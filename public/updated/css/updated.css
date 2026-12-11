@@ -1,0 +1,90 @@
+/* Styles for the brief's new/changed elements on /updated (C1–C6).
+   Only existing site variables and patterns are used, so nothing here introduces a new visual style. */
+
+/* ---- C1: hero H1 "EPR compliance, handled" ---- */
+.hero-h1 { margin: 0; font-size: inherit; line-height: inherit; font-weight: inherit; }
+.hero-h1 > .h1-style { display: block; }
+.hero-h1_highlight { display: inline-flex; align-items: baseline; }
+/* Same chip as the old rotating word (.h1-style_v2.swiper-slide), without Swiper */
+.h1-style_v2.cc-highlight {
+  display: inline-flex; align-items: center;
+  height: 4.5rem; padding: .4rem .5rem .2rem;
+  font-size: var(--_responsive---font-size--h1);
+  background-color: var(--_color---secondary--soft-turquoise);
+}
+@media screen and (max-width: 991px) {
+  .h1-style_v2.cc-highlight { height: 3.38rem; }
+  /* The site stacks .top_line vertically for the rotating word; a static line can simply wrap */
+  .hero-h1 .top_line { flex-flow: row wrap; justify-content: center; grid-column-gap: .5rem; grid-row-gap: .25rem; }
+}
+
+/* ---- C2: "Your EPR compliance, in one place" heading + sub-line on one line each (desktop/tablet).
+   Combo class so the shared heading/copy variants elsewhere are untouched. Mobile keeps its original widths. ---- */
+@media screen and (min-width: 768px) {
+  .content-mx_text-heading.cc-wide,
+  .content-mx_copy.cc-wide { max-width: none; }
+}
+
+/* ---- C3: "Interested in Plastic Recovery?" band, directly under the Compliance Hub card.
+   Same width as the card, slim, neutral warm surface; existing H4 type scale and outline button. ---- */
+.plastic-band {
+  display: flex; justify-content: space-between; align-items: center;
+  grid-column-gap: var(--_layout---grid--gap-main); grid-row-gap: 1rem;
+  padding: 2rem 3rem;
+  background-color: var(--_color---primary--soft-orange-v4);
+}
+.plastic-band_heading {
+  margin: 0;
+  font-family: var(--_typography---fonts--heading);
+  font-size: var(--_responsive---font-size--h4);
+  line-height: var(--_typography---h4--line-height);
+  letter-spacing: var(--_typography---h4--letter-spacing);
+  font-weight: var(--_typography---weight--400);
+}
+@media screen and (max-width: 767px) {
+  .plastic-band { flex-flow: column; align-items: flex-start; padding: 1.5rem 1rem; }
+}
+
+/* ---- C4: persona card benefit line (between title and body).
+   Heavier than the body copy, smaller than the card title (h5). ---- */
+.team-card_benefit {
+  margin: 0 0 .5rem;
+  font-size: var(--_responsive---font-size--16px-body);
+  line-height: var(--_typography---body--line-height);
+  font-weight: var(--_typography---weight--600);
+}
+
+/* ---- C5: "Where are you in your EPR journey?" 4 cards: 4-up desktop, 2x2 tablet, 1-up mobile.
+   White cards on the white section, separated by the site's light border; equal height, links bottom-aligned. ---- */
+.journey_grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-column-gap: 1.5rem; grid-row-gap: 1.5rem;
+}
+.journey_card {
+  display: flex; flex-flow: column; justify-content: space-between; grid-row-gap: 2rem;
+  padding: var(--_responsive---padding--card);
+  background-color: var(--colors--background);
+  border: 1px solid var(--_color---neutral--lighter-gray);
+}
+.journey_card-text { display: flex; flex-flow: column; grid-row-gap: .75rem; }
+.journey_card-heading {
+  margin: 0;
+  font-family: var(--_typography---h5--font);
+  font-size: var(--_responsive---font-size--h5);
+  line-height: var(--_typography---h5--line-height);
+  letter-spacing: var(--_typography---h5--letter-spacing);
+  font-weight: var(--_typography---weight--400);
+}
+.journey_card .team-card_content-link { align-self: flex-start; }
+@media screen and (max-width: 991px) { .journey_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 767px) { .journey_grid { grid-template-columns: 1fr; grid-row-gap: 1rem; } }
+
+/* ---- C6: optional highlight block in each case-study card (only rendered when it has text).
+   Uses the existing body-large type and the brand's soft-turquoise accent bar. ---- */
+.case-study_highlight {
+  margin-bottom: 2rem;
+  padding-left: 1rem;
+  border-left: .25rem solid var(--_color---secondary--soft-turquoise);
+  font-size: var(--_responsive---font-size--18px-body-m);
+  line-height: var(--_typography---body-m--line-height);
+}

@@ -1,0 +1,90 @@
+---
+// Internal hub for the rePurpose homepage refresh: links to each version for side-by-side review.
+import Layout from '../layouts/Layout.astro';
+
+const versions = [
+  {
+    href: '/original',
+    label: 'Current homepage',
+    status: 'Rebuilt 1:1 from repurpose.global',
+    ready: true,
+  },
+  {
+    href: '/updated',
+    label: 'Updated homepage',
+    status: 'Client staging (10 Dec 2026) + brief changes C1–C6. Add ?highlight=demo to preview the optional case-study highlight',
+    ready: true,
+  },
+  {
+    href: '/v2',
+    label: 'Homepage V2',
+    status: 'V2 brief: new two-offering navigation (EPR compliance / Plastic Impact) + homepage changes. Add ?dropdown=1–6 to open a menu, ?tbc=show to outline links still awaiting a URL',
+    ready: true,
+  },
+  {
+    href: '/platform',
+    label: 'Platform overview (V2)',
+    status: 'New /platform page from the V2 brief, reached from EPR platform → Platform overview. Images are labelled placeholders until the client sends them',
+    ready: true,
+  },
+  {
+    href: '/compare',
+    label: 'Side by side',
+    status: 'Current and updated next to each other, scrolling together',
+    ready: true,
+  },
+  {
+    href: '/compare?pages=/original,/updated,/v2',
+    path: '/compare ×3',
+    label: 'All three side by side',
+    status: 'Current, updated and V2 in one window, scrolling together',
+    ready: true,
+  },
+];
+---
+
+<Layout title="rePurpose homepage refresh">
+  <main class="min-h-screen px-6 py-16 md:px-12 lg:px-24">
+    <div class="mx-auto max-w-3xl">
+      <p class="mb-4 text-sm font-medium tracking-wide text-muted uppercase">rePurpose Global</p>
+      <h1 class="mb-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">Homepage refresh</h1>
+      <p class="mb-12 text-lg text-muted">
+        Every version of the homepage lives in this project so you can compare them side by side.
+      </p>
+
+      <ul class="space-y-4">
+        {
+          versions.map((v) => (
+            <li>
+              {v.ready ? (
+                <a
+                  href={v.href}
+                  class="flex items-center justify-between gap-6 rounded-lg border border-foreground/10 p-5 transition hover:border-foreground/30"
+                >
+                  <span>
+                    <span class="block font-display text-lg font-medium">{v.label}</span>
+                    <span class="text-sm text-muted">{v.status}</span>
+                  </span>
+                  <code class="shrink-0 font-mono text-sm whitespace-nowrap text-muted">{(v as { path?: string }).path ?? v.href} →</code>
+                </a>
+              ) : (
+                <div class="flex items-center justify-between rounded-lg border border-dashed border-foreground/15 p-5 opacity-60">
+                  <span>
+                    <span class="block font-display text-lg font-medium">{v.label}</span>
+                    <span class="text-sm text-muted">{v.status}</span>
+                  </span>
+                  <code class="font-mono text-sm text-muted">{v.href}</code>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-10 text-sm text-muted">
+        Review tip: add <code class="font-mono">?dropdown=1</code>–<code class="font-mono">5</code> to the URL to open a nav
+        menu on load, or <code class="font-mono">?menu=open</code> for the mobile menu.
+      </p>
+    </div>
+  </main>
+</Layout>

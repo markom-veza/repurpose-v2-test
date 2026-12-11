@@ -1,0 +1,199 @@
+---
+// V2 site-wide header (V2 brief, Part A). Shared by /v2 and /platform.
+// Two offerings in the bar: the "EPR compliance" group (soft-orange pill) and the "Plastic Impact" group (soft-teal
+// pill), separated by a vertical divider, then About, Customer login and Book a call. The group names are visually
+// hidden on desktop (kept for screen readers via role=group) and shown as section headings in the mobile menu.
+// Every dropdown trigger is a real <button> (aria-expanded / aria-controls; Esc closes) – see src/scripts/nav-v2.ts.
+//
+// Links: `href` is set only where the brief gives the address or the page already exists on the live site.
+// Items whose URL is TBC get href="#" plus data-tbc="<question id>: <what>" so they stay focusable but are easy
+// to find (`grep -r data-tbc src/`, or add ?tbc=show to the page URL to outline them).
+// Labels marked "confirm" in the brief (N1 VPR label, N5 About dropdown) use the brief's working choice.
+
+import NavPanel from './NavPanel.astro';
+import type { Menu } from './nav-types';
+
+const SNAPSHOT = '/epr-snapshot';
+
+const epr: Menu[] = [
+  {
+    id: 'platform',
+    label: 'EPR platform',
+    width: '50rem',
+    featured: { label: 'Platform overview →', desc: 'What the platform does and how it works, step by step', href: '/platform' },
+    columns: [
+      { items: [{ label: 'Reporting', desc: 'Report in every EPR state, obligation assessment built in', href: '/packaging-compliance' }] },
+      { items: [{ label: 'Packaging data management', desc: 'Collect and clean packaging data', tbc: 'N3: Packaging data management URL' }] },
+      { items: [{ label: 'Fee forecasting', desc: 'Estimate and plan EPR fees', tbc: 'N3: Fee forecasting URL' }] },
+      { items: [{ label: 'Scenario planning', desc: 'Model packaging changes and fee impact', href: '/packaging-simulator-solution' }] },
+    ],
+  },
+  {
+    id: 'regulations',
+    label: 'Regulations',
+    width: '50rem',
+    featured: { label: 'All regulations →', desc: 'Every program we cover, by region', href: '/regulations' },
+    columns: [
+      {
+        heading: 'US EPR',
+        items: [{ label: 'California SB 54', href: '/california-epr-compliance' }],
+        chips: [
+          { label: 'Oregon', tbc: 'N3: existing Oregon state page URL' },
+          { label: 'Colorado', tbc: 'N3: existing Colorado state page URL' },
+          { label: 'Washington', tbc: 'N3: existing Washington state page URL' },
+        ],
+        cta: { label: 'See all US states →', href: '/regulations' },
+      },
+      {
+        heading: 'Canada EPR',
+        items: [{ label: 'Canada', desc: 'Every province plus the Federal Plastics Registry, on one page', tbc: 'N3: Canada page URL' }],
+      },
+      {
+        heading: 'Not sure what applies?',
+        items: [{ label: 'EPR Snapshot →', desc: 'Free check of your obligations', href: SNAPSHOT }],
+      },
+    ],
+  },
+  {
+    id: 'industries',
+    label: 'Industries',
+    width: '17rem',
+    list: [
+      { label: 'Beauty and personal care', href: '/industry/beauty-personal-care', icon: '/original/img/6b06042500bcc027f161c27d_nav-icon-beauty-personal-care.svg' },
+      { label: 'Food and beverage', href: '/industry/food-beverage', icon: '/original/img/6b0604254e920eef20e51f7c_nav-icon-food-beverage.svg' },
+      { label: 'Home and household goods', href: '/industry/home-household', icon: '/original/img/6b0604259a2c4e125ced2faf_nav-icon-home-household.svg' },
+      { label: 'All industries →', tbc: 'N3: All industries URL' },
+    ],
+  },
+  {
+    id: 'resources',
+    label: 'Resources',
+    width: '17rem',
+    list: [
+      { label: 'Resource center', href: '/resources' },
+      { label: 'Blog', href: '/resources/blog' },
+      { label: 'Guides and reports', href: '/resources/guides' },
+      { label: 'Webinars', href: '/resources/webinars' },
+      { label: 'EPR case studies', href: '/resources/case-studies' },
+      { label: 'News', href: '/resources/news' },
+    ],
+    footer: { label: 'Looking for plastic recovery?', tbc: 'N3: VPR section URL' },
+  },
+];
+
+const vpr: Menu = {
+  id: 'vpr',
+  label: 'Verified Plastic Recovery (VPR)',
+  width: '46rem',
+  columns: [
+    {
+      heading: 'Our solution',
+      items: [
+        { label: 'Plastic Recovery Program', tbc: 'N3: Plastic Recovery Program URL (rebuilt from /100million)' },
+        { label: 'How to Partner', href: '/plastic-recovery-claims' },
+        { label: 'Impact Projects', href: '/impact' },
+        { label: 'Impact Standards', href: '/global-impact-standards' },
+      ],
+    },
+    {
+      heading: 'Stories and resources',
+      items: [
+        { label: 'Resource center', tbc: 'N3: VPR Resource center URL' },
+        { label: 'Blog', tbc: 'N3: VPR Blog URL' },
+        { label: 'Guides', tbc: 'N3: VPR Guides URL' },
+        { label: 'Webinars', tbc: 'N3: VPR Webinars URL' },
+        { label: 'Case studies', tbc: 'N3: VPR Case studies URL' },
+        { label: 'News', tbc: 'N3: VPR News URL' },
+      ],
+    },
+    {
+      heading: 'Get started',
+      items: [],
+      cta: { label: 'Talk to the VPR team →', tbc: 'N3: Talk to the VPR team URL' },
+    },
+  ],
+};
+
+const about: Menu = {
+  id: 'about',
+  label: 'About',
+  width: '15rem',
+  list: [
+    { label: 'About rePurpose', href: '/about' },
+    { label: 'Meet the team', tbc: 'N3: Meet the team URL' },
+    { label: 'Careers', href: '/about#careers' },
+    { label: 'Contact', href: '/contact-us' },
+  ],
+};
+
+---
+
+<div class="nav nv2" data-nv2>
+  <a id="skip-link" href="#main" class="nav-skip-link">Skip to Main Content</a>
+  <div class="container cc-nav nv2-bar" data-nv2-bar>
+    <a href="/v2" class="nav-logo_link nv2-logo" aria-label="rePurpose home"><img src="/original/img/logo-repurpose.avif" alt="rePurpose" /></a>
+
+    <nav class="nv2-menu" id="nv2-menu" aria-label="Main" data-nv2-menu>
+      <div class="nv2-group cc-epr" role="group" aria-labelledby="nv2-g-epr">
+        <div class="nv2-group_label" id="nv2-g-epr">EPR compliance</div>
+        <div class="nv2-group_items">
+          {
+            epr.map((m) => (
+              <div class="nv2-dd" data-nv2-dd>
+                <button type="button" class="nav-link nv2-trigger" aria-expanded="false" aria-controls={`nv2-p-${m.id}`}>
+                  {m.label}
+                  <span class="nv2-caret" aria-hidden="true" />
+                </button>
+                <div class="nv2-panel" id={`nv2-p-${m.id}`} style={`--nv2-w:${m.width}`} hidden>
+                  <NavPanel m={m} />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <span class="nv2-divider" aria-hidden="true" />
+
+      <div class="nv2-group cc-vpr" role="group" aria-labelledby="nv2-g-vpr">
+        <div class="nv2-group_label" id="nv2-g-vpr">Plastic Impact</div>
+        <div class="nv2-group_items">
+          <div class="nv2-dd" data-nv2-dd>
+            <button type="button" class="nav-link nv2-trigger" aria-expanded="false" aria-controls="nv2-p-vpr">
+              {vpr.label}
+              <span class="nv2-caret" aria-hidden="true" />
+            </button>
+            <div class="nv2-panel cc-vpr" id="nv2-p-vpr" style={`--nv2-w:${vpr.width}`} hidden>
+              <NavPanel m={vpr} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nv2-dd nv2-about" data-nv2-dd>
+        <button type="button" class="nav-link nv2-trigger" aria-expanded="false" aria-controls="nv2-p-about">
+          {about.label}
+          <span class="nv2-caret" aria-hidden="true" />
+        </button>
+        <div class="nv2-panel" id="nv2-p-about" style={`--nv2-w:${about.width}`} hidden>
+          <NavPanel m={about} />
+        </div>
+      </div>
+
+      <a href="https://app.repurpose.global/" target="_blank" rel="noopener" class="nav-link nv2-login">Customer login</a>
+    </nav>
+
+    <div class="nv2-actions">
+      <a data-wf--button--button-style="base" href="#" data-tbc="PQ4: Book a call target" class="btn w-inline-block">
+        <div data-wf--button-size--variant="xs-small" class="btn-size w-variant-f50dc65f-fd6f-e239-17d7-71f2893f02c9"><div class="button-text">Book a call</div></div>
+      </a>
+      <button type="button" class="nav-menu_btn nv2-burger" aria-expanded="false" aria-controls="nv2-menu" aria-label="Menu" data-nv2-burger>
+        <span class="nav-menu_btn-bar cc-top"></span><span class="nav-menu_btn-bar cc-middle"></span><span class="nav-menu_btn-bar cc-bottom"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/nav-v2.ts';
+</script>

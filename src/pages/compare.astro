@@ -1,0 +1,290 @@
+---
+// Side-by-side review of the homepage versions, with synchronised scrolling.
+// Each pane renders the page at a real device width (1440px desktop / 375px mobile) and scales it to fit,
+// so the desktop layout is shown even though each pane is only a half or a third of the screen wide.
+//
+// URL params: ?pages=/original,/updated,/v2 (2 or 3 panes; default /original,/updated)
+//             &view=desktop|mobile  &sync=on|off  &mode=proportional|pixel  &at=0..1
+//             (legacy &left=… &right=… still work)
+import Layout from '../layouts/Layout.astro';
+const MAX_PANES = 3;
+---
+
+<Layout title="Compare homepage versions">
+  <div class="flex h-screen flex-col overflow-hidden bg-stone-200 text-stone-900">
+    <!-- Toolbar -->
+    <header class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-stone-300 bg-white px-4 py-2.5 text-sm">
+      <a href="/" class="font-display font-semibold">← Homepage refresh</a>
+
+      <div class="flex items-center gap-1 rounded-full bg-stone-100 p-1" role="group" aria-label="Device width">
+        <button type="button" data-view="desktop" class="seg">Desktop</button>
+        <button type="button" data-view="mobile" class="seg">Mobile</button>
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2">
+        <input id="sync" type="checkbox" class="accent-orange-600" checked />
+        Sync scrolling
+      </label>
+
+      <div class="flex items-center gap-1 rounded-full bg-stone-100 p-1" role="group" aria-label="Sync mode">
+        <button type="button" data-mode="proportional" class="seg" title="Both pages reach the bottom together, even if they are different lengths">
+          Proportional
+        </button>
+        <button type="button" data-mode="pixel" class="seg" title="Both pages scroll by the same number of pixels">
+          Same position
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1 rounded-full bg-stone-100 p-1" role="group" aria-label="Pages shown">
+        <button type="button" data-set="/original,/updated" class="seg">Current + Updated</button>
+        <button type="button" data-set="/updated,/v2" class="seg">Updated + V2</button>
+        <button type="button" data-set="/original,/updated,/v2" class="seg">All three</button>
+      </div>
+
+      <span class="ml-auto text-stone-500">Scroll any pane. All move together.</span>
+    </header>
+
+    <!-- Panes -->
+    <main id="panes" class="grid min-h-0 flex-1 gap-px bg-stone-300">
+      {
+        Array.from({ length: MAX_PANES }, (_, side) => (
+          <section class="flex min-h-0 flex-col bg-stone-200" data-section={side}>
+            <div class="flex items-center justify-between bg-stone-100 px-4 py-1.5 text-xs">
+              <span class="font-semibold tracking-wide uppercase" data-label={side} />
+              <a data-open={side} target="_blank" class="shrink-0 text-stone-500 hover:text-stone-900">
+                Open in new tab ↗
+              </a>
+            </div>
+            <div class="pane relative min-h-0 flex-1 overflow-hidden" data-pane={side}>
+              <iframe data-frame={side} title={`Pane ${side + 1}`} class="absolute top-0 border-0 bg-white" />
+            </div>
+          </section>
+        ))
+      }
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .seg {
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    color: rgb(87 83 78);
+    cursor: pointer;
+  }
+  .seg[aria-pressed='true'] {
+    background: #fff;
+    color: rgb(28 25 23);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+</style>
+
+<script>
+  type Side = number;
+  const params = new URLSearchParams(location.search);
+  const LABELS: Record<string, string> = {
+    '/original': 'Current homepage',
+    '/updated': 'Updated homepage',
+    '/v2': 'Homepage V2',
+    '/platform': 'Platform overview (V2)',
+  };
+  const WIDTHS = { desktop: 1440, mobile: 375 } as const;
+  // Pages are named by their logical path (/original, /v2…); when the site is served under a sub-path
+  // (GitHub Pages: /repurpose-v2-test/) that prefix is added only when loading them.
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const MAX = document.querySelectorAll('[data-section]').length;
+
+  function readPages(): string[] {
+    const list = (params.get('pages') || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter((p) => p.startsWith('/'));
+    if (list.length >= 2) return list.slice(0, MAX);
+    return [params.get('left') || '/original', params.get('right') || '/updated'];
+  }
+
+  const state = {
+    view: (params.get('view') === 'mobile' ? 'mobile' : 'desktop') as keyof typeof WIDTHS,
+    sync: params.get('sync') !== 'off',
+    mode: (params.get('mode') === 'pixel' ? 'pixel' : 'proportional') as 'proportional' | 'pixel',
+    pages: readPages(),
+  };
+  const sides = () => state.pages.map((_, i) => i);
+
+  const frame = (s: Side) => document.querySelector<HTMLIFrameElement>(`[data-frame="${s}"]`)!;
+  const pane = (s: Side) => document.querySelector<HTMLElement>(`[data-pane="${s}"]`)!;
+
+  /* ---------- Layout: render at device width, scale to fit the pane ---------- */
+  function layout() {
+    sides().forEach((s) => {
+      const box = pane(s).getBoundingClientRect();
+      const deviceW = WIDTHS[state.view];
+      const scale = Math.min(1, box.width / deviceW);
+      const f = frame(s);
+      f.style.width = `${deviceW}px`;
+      f.style.height = `${box.height / scale}px`;
+      f.style.transform = `scale(${scale})`;
+      f.style.transformOrigin = 'top left';
+      // centre narrow (mobile) frames inside the pane
+      f.style.left = `${Math.max(0, (box.width - deviceW * scale) / 2)}px`;
+    });
+  }
+
+  /* ---------- Scroll sync ---------- */
+  // When we move pane B because pane A scrolled, B fires its own scroll event; ignore that echo.
+  const echo: number[] = Array(MAX).fill(-1);
+
+  function scrollInfo(s: Side) {
+    const w = frame(s).contentWindow!;
+    const doc = w.document.documentElement;
+    return { w, y: w.scrollY, max: Math.max(0, doc.scrollHeight - w.innerHeight) };
+  }
+
+  function syncFrom(source: Side) {
+    if (!state.sync) return;
+    let a: ReturnType<typeof scrollInfo>;
+    try {
+      a = scrollInfo(source);
+    } catch {
+      return;
+    }
+    sides()
+      .filter((t) => t !== source)
+      .forEach((target) => {
+        try {
+          const b = scrollInfo(target);
+          const y = state.mode === 'pixel' ? a.y : a.max ? (a.y / a.max) * b.max : 0;
+          const rounded = Math.round(Math.min(y, b.max));
+          if (Math.abs(b.y - rounded) < 1) return;
+          echo[target] = rounded;
+          b.w.scrollTo({ top: rounded, behavior: 'instant' as ScrollBehavior });
+        } catch {
+          /* frame not ready yet */
+        }
+      });
+  }
+
+  // The pane the user last scrolled; used to re-align after any page changes height (lazy images, sliders).
+  let lead: Side = 0;
+
+  function attach(s: Side) {
+    const w = frame(s).contentWindow;
+    if (!w) return;
+    let resyncTimer = 0;
+    new ResizeObserver(() => {
+      clearTimeout(resyncTimer);
+      resyncTimer = window.setTimeout(() => syncFrom(lead), 100);
+    }).observe(w.document.body); // not <html>: Webflow sets html{height:100%}
+    let ticking = false;
+    w.addEventListener(
+      'scroll',
+      () => {
+        if (echo[s] >= 0 && Math.abs(w.scrollY - echo[s]) < 2) {
+          echo[s] = -1;
+          return;
+        }
+        echo[s] = -1;
+        lead = s;
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          syncFrom(s);
+        });
+      },
+      { passive: true },
+    );
+  }
+
+  /* ---------- Panes + frames ---------- */
+  document.getElementById('panes')!.style.gridTemplateColumns = `repeat(${state.pages.length}, minmax(0, 1fr))`;
+  document.querySelectorAll<HTMLElement>('[data-section]').forEach((el) => {
+    if (Number(el.dataset.section) >= state.pages.length) el.remove();
+  });
+
+  let loaded = 0;
+  sides().forEach((s) => {
+    const f = frame(s);
+    const src = state.pages[s];
+    f.addEventListener('load', () => {
+      attach(s); // re-attach on every load (e.g. if a link is followed inside the pane)
+      loaded++;
+      const at = Number(params.get('at'));
+      if (loaded === state.pages.length && at > 0) {
+        // deep link to a scroll position (0..1 of the first page), then let sync align the others
+        setTimeout(() => {
+          const { w, max } = scrollInfo(0);
+          w.scrollTo({ top: Math.round(at * max), behavior: 'instant' as ScrollBehavior });
+          syncFrom(0);
+        }, 600);
+      }
+    });
+    f.src = BASE + src;
+    document.querySelector(`[data-label="${s}"]`)!.textContent = LABELS[src] || src;
+    document.querySelector<HTMLAnchorElement>(`[data-open="${s}"]`)!.href = BASE + src;
+  });
+
+  /* ---------- Controls ---------- */
+  function updateUrl() {
+    const p = new URLSearchParams(location.search);
+    p.set('pages', state.pages.join(','));
+    p.delete('left');
+    p.delete('right');
+    p.set('view', state.view);
+    p.set('mode', state.mode);
+    p.set('sync', state.sync ? 'on' : 'off');
+    p.delete('at');
+    history.replaceState(null, '', `${location.pathname}?${p}`);
+  }
+  function renderControls() {
+    document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.view === state.view)),
+    );
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+      b.disabled = !state.sync;
+      b.style.opacity = state.sync ? '' : '0.4';
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.set === state.pages.join(','))),
+    );
+    (document.getElementById('sync') as HTMLInputElement).checked = state.sync;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.view = b.dataset.view as keyof typeof WIDTHS;
+      renderControls();
+      layout();
+      updateUrl();
+      setTimeout(() => syncFrom(lead), 300); // page reflows at the new width
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.mode = b.dataset.mode as 'proportional' | 'pixel';
+      renderControls();
+      updateUrl();
+      syncFrom(lead);
+    }),
+  );
+  document.getElementById('sync')!.addEventListener('change', (e) => {
+    state.sync = (e.target as HTMLInputElement).checked;
+    renderControls();
+    updateUrl();
+    syncFrom(lead);
+  });
+  // Switching the set of pages rebuilds the panes: simplest is a reload with the new list.
+  document.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.dataset.set === state.pages.join(',')) return;
+      state.pages = b.dataset.set!.split(',');
+      updateUrl();
+      location.reload();
+    }),
+  );
+
+  window.addEventListener('resize', layout);
+  renderControls();
+  layout();
+</script>

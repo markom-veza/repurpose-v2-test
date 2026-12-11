@@ -1,0 +1,324 @@
+---
+// PLATFORM OVERVIEW (/platform): new page from the "V2 homepage" brief, Part C (P1–P11). Copy is final as given.
+// Header = V2 header (src/components/v2/Nav.astro); banner + footer = the same components as /v2.
+// Built from the site's existing classes (section, container, eyebrow, content-text heading/copy, btn variants,
+// content-list_item bullets, h4-style, team-card_content-link) plus a few layout rules in public/v2/css/v2.css.
+// Images (PQ2): the client's final visuals aren't ready, so each visual uses existing rePurpose product imagery from
+// the live site (same assets as the homepage), composed in the homepage's style. Swap the src when final images arrive;
+// each slot keeps the brief's description as its alt text.
+// TBC links use href="#" + data-tbc (add ?tbc=show to outline them). Page title + meta description: TBC (PQ6).
+import OriginalLayout from '../layouts/OriginalLayout.astro';
+import Banner from '../components/updated/Banner.astro';
+import Nav from '../components/v2/Nav.astro';
+import Footer from '../components/updated/Footer.astro';
+import quoteSvg from '../assets/quote.svg?raw';
+
+const SNAPSHOT = '/epr-snapshot';
+const TALK = { href: '#', tbc: 'PQ4: "Talk to an EPR expert" target' };
+
+const logos = [
+  { src: '/original/img/necessaire.avif', alt: 'Nécessaire logo' },
+  { src: '/original/img/saie.avif', alt: 'Saie logo' },
+  { src: '/original/img/alter-eco.avif', alt: 'Alter Eco logo' },
+  { src: '/original/img/true-botanicals.avif', alt: 'True Botanicals logo' },
+  { src: '/original/img/thistle.avif', alt: 'Thistle logo' },
+];
+
+const overview = [
+  { title: 'Get your data report-ready', body: 'Upload your data, however messy. We clean it and fill gaps.' },
+  { title: 'Report in every EPR state', body: 'Confirm your obligations, then file reports with accuracy.' },
+  { title: 'Forecast your fees', body: 'See what EPR will cost by state and material, and budget for it.' },
+  { title: 'Model packaging changes', body: 'Model changes and see the fee impact before you commit.' },
+];
+
+type Step = {
+  eyebrow: string;
+  title: string;
+  body: string;
+  bullets: string[];
+  link: string;
+  href?: string;
+  tbc?: string;
+  visual: string; // brief's description of the final visual (used as alt text)
+  img?: string; // interim product image from the live site
+  frame?: 'card'; // image has a white background: show it in a bordered card
+};
+const steps: Step[] = [
+  {
+    eyebrow: 'STEP 1 · PACKAGING DATA MANAGEMENT',
+    title: 'Start with the data you have',
+    body: 'Send us spreadsheets, SKU lists, or spec sheets in any format. Our AI Data Processor formats your files for reporting, and our industry benchmark helps fill the gaps, so brands with little or no packaging data can get started too.',
+    bullets: [
+      'Upload files as they are, no template required',
+      'Fill missing weights and materials from our industry benchmark',
+      'Get expert review before data reaches a report',
+    ],
+    link: 'Explore packaging data management →',
+    tbc: 'N3: Packaging data management URL',
+    visual: 'Visual: messy files in, clean component data out',
+  },
+  {
+    eyebrow: 'STEP 2 · REPORTING',
+    title: 'Confirm your obligations, then report in every EPR state',
+    body: 'Our comprehensive obligation assessment shows exactly where and what you need to report. Then your rePurpose team prepares, reviews and files each report with the right PRO, by every deadline.',
+    bullets: [
+      'Obligations that update as EPR laws change, so you know where you stand',
+      'One workflow for every EPR state and Canadian province',
+      'Expert review and on-time PRO filing for every report',
+    ],
+    link: 'Explore EPR reporting →',
+    href: '/packaging-compliance',
+    visual: 'Visual: obligations confirmed → reports filed by state',
+    img: '/original/img/Categorization-Gap-Iamge.avif',
+  },
+  {
+    eyebrow: 'STEP 3 · FEE FORECASTING',
+    title: 'Know your EPR fees before the invoice arrives',
+    body: 'Estimate fees by state, PRO, and material from your own packaging data, and give finance a budget they can plan around.',
+    bullets: ['Fee estimates by state and material', 'A budget view built for finance teams', 'Forecasts that update as fee schedules change'],
+    link: 'Explore fee forecasting →',
+    tbc: 'N3: Fee forecasting URL',
+    visual: 'Visual: fee forecast by state, current year vs next',
+    img: '/updated/img/value-prop-3-plan-and-lower-fees.png',
+    frame: 'card',
+  },
+  {
+    eyebrow: 'STEP 4 · SCENARIO PLANNING',
+    title: 'Model packaging changes and see the fee impact',
+    body: 'Test material swaps and redesigns before you change a single SKU.',
+    bullets: [
+      'Compare packaging scenarios side by side',
+      'See the fee and recyclability impact by state for each change',
+      'Support SB 54 source reduction',
+    ],
+    link: 'Explore scenario planning →',
+    href: '/packaging-simulator-solution',
+    visual: 'Visual: current pack vs redesign, fee difference',
+    img: '/original/img/2-Packaging-Simulator.avif',
+  },
+];
+
+// FAQ 2–4: answers not supplied (PQ1). Do not write them: the answer stays in the DOM, empty, marked TBC.
+const faqs = [
+  {
+    q: 'Do I need packaging data to get started?',
+    a: 'You can start with what you have. Our industry benchmark fills gaps with packaging estimates, and our team helps you build better data over time.',
+  },
+  { q: 'Which states and provinces do you cover?', a: '' },
+  { q: 'How long does onboarding take?', a: '' },
+  { q: 'Who files the reports with PROs?', a: '' },
+];
+---
+
+<OriginalLayout css="updated" v2 title="Platform overview" description="">
+  <Banner />
+  <Nav />
+  <main id="main" class="page-main">
+    <!-- P1. Hero -->
+    <section class="section pf-hero">
+      <img class="pf-hero_bg" src="/original/img/Hero-bg.avif" alt="" loading="eager" />
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="pf-split">
+          <div class="pf-text" card-anim="">
+            <div class="eyebrow u-text-green">THE rePurpose EPR PLATFORM</div>
+            <h1 class="pf-h1">EPR compliance – done faster, done right, done for you</h1>
+            <p class="pf-lead">
+              One platform for your packaging data, reports, fees, and plans. Plus, compliance experts who work as your EPR team.
+              Here's how it works, step by step.
+            </p>
+            <div class="btns-wrap pf-btns">
+              <a data-wf--button--button-style="base" href={SNAPSHOT} class="btn w-inline-block"
+                ><div class="btn-size"><div class="button-text">Get your EPR Snapshot</div></div></a
+              >
+              <a data-wf--button--button-style="outline" href={TALK.href} data-tbc={TALK.tbc} class="btn w-variant-4ac90c9a-5391-b6e1-a77d-1dc21cc0b077 w-inline-block"
+                ><div class="btn-size"><div class="button-text">Talk to an EPR expert</div></div></a
+              >
+            </div>
+            <p class="copy-s pf-note">Free tool: See your obligations and a peer fee range in minutes.</p>
+          </div>
+          <div class="pf-visual cc-hero" card-anim="">
+            <img
+              src="/updated/img/Fees-and-Reports---Simplified-1.png"
+              alt="Abstract product visual: packaging data → state reports → fee forecast"
+              width="3840"
+              height="2160"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P2. Logo strip (same dark-teal strip as the homepage, because the logo files are white). Which logos: PQ5 -->
+    <section class="section bkg-green pf-logos">
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="pf-logos_row">
+          <p class="pf-logos_text">Trusted by consumer brands in every EPR state</p>
+          <div class="pf-logos_list">
+            {logos.map((l) => <img src={l.src} alt={l.alt} loading="lazy" class="pf-logos_img" />)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P3. How it works -->
+    <section class="section">
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="flex-vertical gap-56 m-gap-40">
+          <div class="pf-heading" card-anim="">
+            <div class="eyebrow u-text-green">HOW IT WORKS</div>
+            <div class="content-text_heading w-richtext"><h2>From scattered packaging data to filed reports and lower fees</h2></div>
+            <p class="pf-lead">Each step pairs fast software with support from real EPR experts.</p>
+          </div>
+          <div class="pf-steps" card-anim="">
+            {
+              overview.map((s, i) => (
+                <div class="pf-step">
+                  <span class="pf-step_num">{i + 1}</span>
+                  <h3 class="pf-step_title">{s.title}</h3>
+                  <p class="copy-s">{s.body}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P4–P7. Steps 1–4: alternating rows (1 & 3 text left on white; 2 & 4 visual left on the light neutral) -->
+    {
+      steps.map((s, i) => (
+        <section id={`step-${i + 1}`} class={`section${i % 2 ? ' pf-alt' : ''}${i === 0 ? ' pt-0' : ''}`}>
+          <div class="w-layout-blockcontainer container w-container">
+            <div class={`pf-split${i % 2 ? ' is-reversed' : ''}`}>
+              <div class="pf-text" card-anim="">
+                <div class="eyebrow u-text-green">{s.eyebrow}</div>
+                <div class="content-text_heading w-richtext pf-row-h2">
+                  <h2>{s.title}</h2>
+                </div>
+                <p class="pf-body">{s.body}</p>
+                <div class="pf-bullets">
+                  {s.bullets.map((b) => (
+                    <div class="content-list_item">{b}</div>
+                  ))}
+                </div>
+                <a href={s.href ?? '#'} data-tbc={s.tbc} class="team-card_content-link pf-link">
+                  {s.link}
+                </a>
+              </div>
+              {s.img ? (
+                <div class={`pf-visual${s.frame ? ' cc-card' : ''}`} card-anim="">
+                  <img src={s.img} alt={s.visual} loading="lazy" />
+                </div>
+              ) : (
+                <div class="pf-visual cc-data" card-anim="" role="img" aria-label={s.visual}>
+                  <img class="pf-data_db" src="/updated/img/Updated-Database-Page.png" alt="" loading="lazy" />
+                  <img class="pf-data_files" src="/updated/img/HeroMedia-Update-Dec2026-Left.svg" alt="" loading="lazy" />
+                  <img class="pf-visual_deco" src="/original/img/decoration-circle.avif" alt="" loading="lazy" />
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+
+    <!-- P8. Testimonial -->
+    <section class="section pf-alt pf-testimonial pt-0">
+      <div class="w-layout-blockcontainer container w-container">
+        <figure class="pf-quote" card-anim="">
+          <!-- Customer photo or logo: TBC (PQ3). Until then a brand tile with the site's quote mark (no stand-in photo). -->
+          <div class="pf-quote_tile" data-tbc="PQ3: customer photo or logo">
+            <span class="pf-quote_mark" set:html={quoteSvg} />
+            <span class="pf-quote_brand">Gourmet Nut</span>
+          </div>
+          <div class="pf-quote_body">
+            <blockquote class="h4-style pf-quote_text">
+              “rePurpose actually saved us a bunch in fees. There are a few ways to file, and they found the best 'filing status' by
+              state that we would not have known on our own.”
+            </blockquote>
+            <figcaption>
+              <div class="pf-quote_name">Dennis Peters, Director of Marketing</div>
+              <div class="copy-s pf-quote_company">Gourmet Nut, Food &amp; Beverage Industry</div>
+            </figcaption>
+            <a href="#" data-tbc="PQ3: Gourmet Nut case study URL" class="team-card_content-link pf-link">Read the case study →</a>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- P9. Pricing band -->
+    <section class="section bkg-soft-orange pf-pricing">
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="pf-band" card-anim="">
+          <div class="pf-band_text">
+            <h2 class="pf-band_h2">One flat price, every EPR state</h2>
+            <p class="pf-body">EPR software and your expert team in one plan, so your compliance budget is predictable from day one.</p>
+          </div>
+          <a data-wf--button--button-style="outline" href="#" data-tbc="PQ4: pricing conversation target" class="btn w-variant-4ac90c9a-5391-b6e1-a77d-1dc21cc0b077 w-inline-block"
+            ><div class="btn-size"><div class="button-text">Talk to our team about pricing</div></div></a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- P10. FAQ: first item open; triggers are buttons; answers stay in the DOM -->
+    <section class="section">
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="pf-faq" data-pf-faq>
+          <div class="content-text_heading w-richtext"><h2>Frequently asked questions</h2></div>
+          <div class="pf-faq_list">
+            {
+              faqs.map((f, i) => (
+                <div class={`pf-faq_item${i === 0 ? ' is-open' : ''}`}>
+                  <h3 class="pf-faq_h">
+                    <button type="button" class="pf-faq_q" id={`faq-q-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faq-a-${i}`}>
+                      <span>{f.q}</span>
+                      <span class="pf-faq_icon" aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div class="pf-faq_a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} data-tbc={f.a ? undefined : 'PQ1: answer'}>
+                    {f.a && <p class="copy-s">{f.a}</p>}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P11. Final CTA (dark teal band) -->
+    <section class="section bkg-green pf-cta">
+      <img class="pf-cta_deco" src="/original/img/decoration-circle.avif" alt="" loading="lazy" />
+      <div class="w-layout-blockcontainer container w-container">
+        <div class="pf-cta_inner" card-anim="">
+          <div class="content-text_heading w-richtext"><h2>See where your brand stands in minutes</h2></div>
+          <p class="pf-lead">Get your EPR obligations and a peer fee range, free. Then decide your next step with our team.</p>
+          <div class="btns-wrap pf-btns">
+            <a data-wf--button--button-style="base" href={SNAPSHOT} class="btn w-inline-block"
+              ><div class="btn-size"><div class="button-text">Get your EPR Snapshot</div></div></a
+            >
+            <a data-wf--button--button-style="outline-white" href={TALK.href} data-tbc={TALK.tbc} class="btn w-variant-5a93d606-77b4-067c-32e4-190c22608baf w-inline-block"
+              ><div class="btn-size"><div class="button-text">Talk to an EPR expert</div></div></a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </main>
+</OriginalLayout>
+
+<script>
+  // FAQ accordion: each question toggles its own answer (several can be open).
+  document.querySelectorAll<HTMLButtonElement>('[data-pf-faq] .pf-faq_q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.closest('.pf-faq_item')!.classList.toggle('is-open', open);
+    });
+  });
+</script>

@@ -1,0 +1,66 @@
+---
+// One dropdown panel of the V2 header. Layouts: featured row + columns (EPR platform, Regulations, VPR) or a list.
+import type { Link, Menu } from './nav-types';
+interface Props { m: Menu }
+const { m } = Astro.props;
+const href = (l: Link) => l.href ?? '#';
+---
+
+{
+  m.featured && (
+    <a href={href(m.featured)} data-tbc={m.featured.tbc} class="nv2-featured">
+      <span class="dropown_title nv2-featured_title">{m.featured.label}</span>
+      {m.featured.desc && <span class="dropdown_copy">{m.featured.desc}</span>}
+    </a>
+  )
+}
+{
+  m.columns && (
+    <div class="nv2-cols" style={`--nv2-cols:${m.columns.length}`}>
+      {m.columns.map((c) => (
+        <div class="nv2-col">
+          {c.heading && <div class="nv2-col_heading">{c.heading}</div>}
+          {c.items.map((l) => (
+            <a href={href(l)} data-tbc={l.tbc} class="nv2-item">
+              <span class="dropown_title">{l.label}</span>
+              {l.desc && <span class="dropdown_copy">{l.desc}</span>}
+            </a>
+          ))}
+          {c.chips && (
+            <div class="nv2-chips">
+              {c.chips.map((l) => (
+                <a href={href(l)} data-tbc={l.tbc} class="nv2-chip">
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
+          {c.cta && (
+            <a href={href(c.cta)} data-tbc={c.cta.tbc} class="nv2-col_cta">
+              {c.cta.label}
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  m.list && (
+    <div class="nv2-list">
+      {m.list.map((l) => (
+        <a href={href(l)} data-tbc={l.tbc} class={`nv2-item${l.icon ? ' has-icon' : ''}`}>
+          {l.icon && <img src={l.icon} alt="" class="icon-1x1-small" loading="lazy" />}
+          <span class="dropown_title">{l.label}</span>
+        </a>
+      ))}
+    </div>
+  )
+}
+{
+  m.footer && (
+    <a href={href(m.footer)} data-tbc={m.footer.tbc} class="nv2-crosslink">
+      {m.footer.label}
+    </a>
+  )
+}
