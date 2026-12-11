@@ -38,3 +38,9 @@
 ## Client preview (Cloudflare Pages)
 - Live at the project `preview-97eca5e0` (generic random name on purpose: no client name in the URL). Not indexed: `noindex` meta in both layouts, `X-Robots-Tag` in `public/_headers`, and `public/robots.txt`.
 - Redeploy after changes: `npm run build && wrangler pages deploy dist --project-name preview-97eca5e0 --branch main`
+
+## V2 — SEO + CRO round (11 Dec 2026)
+- Hero rebuilt from the CRO before/after (src/components/v2/Hero.astro): eyebrow, 3 bullets, "Talk to a Compliance Specialist", plastic recovery text link (URL TBC), product image beside the copy.
+- Section order per SEO: hero, logos, value props, compliance card + plastic band, journey, team, case studies, FAQ, CTA.
+- Value props card 2 names + links CA/OR/CO/WA (OR/CO/WA URLs TBC). Tillamook $100,000 quote as text in the case-study card. Case-study links name the brand.
+- FAQ (src/components/v2/Faq.astro): 8 SEO questions, DRAFT answers for client review, FAQPage JSON-LD, answers in the HTML. `/v2#faq`.

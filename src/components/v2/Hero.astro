@@ -1,0 +1,55 @@
+---
+// V2 homepage hero, restructured from the CRO "Homepage hero · Before / After" (Veza Digital, 11 Dec 2026):
+//  1  both offerings visible in the hero, compliance first, plastic recovery as one bullet + a text link
+//  2  eyebrow "#1 Packaging Compliance Platform" (reused from the Packaging Compliance page)
+//  3  sub-headline as 3 scannable bullets (copy as in the CRO mockup)
+//  4  specific main CTA "Talk to a Compliance Specialist" (same CTA as the Packaging Compliance page)
+//  5  "Interested in plastic recovery?" text link to the VPR home page (URL TBC: page in preparation)
+//  6  product image moved next to the copy, so it sits above the fold
+// H1 is unchanged from V2 (client brief C1 "EPR compliance, handled"); the CRO note says the headline stays the same.
+// The CTA keeps the hero's existing target (/contact-us) until the Packaging Compliance page's target is confirmed.
+---
+
+<header class="section intro v2-hero">
+  <div class="w-layout-blockcontainer container w-container">
+    <div class="v2-hero_grid">
+      <div class="v2-hero_copy" card-anim="">
+        <div class="v2-hero_eyebrow">#1 Packaging Compliance Platform</div>
+        <h1 class="hero-h1 v2-hero_h1">
+          <span class="top_line"
+            ><span class="h1-style">EPR</span>
+            <span class="hero-h1_highlight"><span class="h1-style_v2 cc-highlight">compliance</span><span class="h1-style">,</span></span></span
+          >
+          <span class="h1-style">handled</span>
+        </h1>
+        <ul class="v2-hero_bullets" role="list">
+          <li>Send us your packaging data. Our EPR experts and software file your reports.</li>
+          <li>Every EPR state and province covered, with fees forecast ahead of time.</li>
+          <li>Go beyond compliance with verified plastic recovery claims.</li>
+        </ul>
+        <div class="v2-hero_actions">
+          <a data-wf--button--button-style="base" href="/contact-us" class="btn w-inline-block">
+            <div data-wf--button-size--variant="base" class="btn-size"><div class="button-text">Talk to a Compliance Specialist</div></div>
+          </a>
+          <p class="v2-hero_vpr">
+            Interested in plastic recovery?{' '}
+            <a href="#" data-tbc="N3: VPR home page URL (in preparation)">Explore our plastic recovery program →</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Product image: the homepage dashboard (files in → packaging database → filing dates), now beside the copy -->
+      <div
+        class="v2-hero_visual"
+        card-anim=""
+        role="img"
+        aria-label="rePurpose platform: packaging files flowing into the packaging database, with the 2027 EPR filing dates reviewed by your EPR team"
+      >
+        <img class="v2-hero_db" src="/updated/img/Updated-Database-Page.png" alt="" width="787" height="458" loading="eager" fetchpriority="high" />
+        <img class="v2-hero_files" src="/updated/img/HeroMedia-Update-Dec2026-Left.svg" alt="" loading="eager" />
+        <img class="v2-hero_dates" src="/updated/img/Group-1171275178.png" alt="" width="420" height="269" loading="eager" />
+      </div>
+    </div>
+  </div>
+  <img class="hero_bg" src="/original/img/Hero-bg.avif" alt="" sizes="100vw" loading="eager" srcset="/original/img/Hero-bg.avif 2160w" />
+</header>

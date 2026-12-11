@@ -1,0 +1,98 @@
+---
+// V2 homepage FAQ (SEO #1): the 8 questions from the SEO brief, placed before the final CTA.
+// Answers are DRAFT copy written from what the site already states (flat price, experts included, any data format,
+// US + Canada coverage). They avoid dates, thresholds and prices on purpose: client/SEO to review (FAQ1).
+// Answers are real text in the HTML (accordion only hides them visually), and FAQPage JSON-LD is included.
+type Faq = { q: string; a: string; link: { label: string; href?: string; tbc?: string } };
+const faqs: Faq[] = [
+  {
+    q: 'Does packaging EPR apply to my business?',
+    a: 'EPR laws place the obligation on the "producer", which is usually the brand owner, including for private label and contract-manufactured products. Most states exempt small producers below a revenue or tonnage threshold, and the thresholds differ by state.',
+    link: { label: 'Check your obligations with the EPR Snapshot', href: '/epr-snapshot' },
+  },
+  {
+    q: 'Which states have packaging EPR laws, and when are the deadlines?',
+    a: 'Packaging EPR laws are in place in states including California, Oregon, Colorado and Washington, as well as across Canadian provinces, and more states are passing them. Each program sets its own registration, reporting and fee deadlines.',
+    link: { label: 'See all EPR regulations and deadlines', href: '/regulations' },
+  },
+  {
+    q: 'Do shipping boxes and e-commerce packaging count?',
+    a: 'In most state programs, yes: shipping boxes, mailers and protective packaging that reach consumers are covered alongside primary packaging. The exact scope depends on the state, and we classify each component against the rules that apply to you.',
+    link: { label: 'See how EPR reporting works', href: '/packaging-compliance' },
+  },
+  {
+    q: 'What packaging data do we need, and do we have to re-enter it?',
+    a: 'You need the materials, weights and sales volumes of your packaging components. You do not need to re-enter it: send us the spec sheets, spreadsheets and sales exports you already have, in any format, and we turn them into report-ready data.',
+    link: { label: 'See packaging data management', tbc: 'N3: Packaging data management URL' },
+  },
+  {
+    q: 'Is rePurpose software or a managed service?',
+    a: 'Both. You get software built for EPR together with a team of packaging and compliance experts who prepare your data, review your classifications and file your reports.',
+    link: { label: 'See the EPR platform overview', href: '/platform' },
+  },
+  {
+    q: 'How are EPR fees calculated, and can we lower them?',
+    a: 'Fees are generally based on the weight and type of packaging material you put on the market, with lower rates for packaging that is easier to recycle. We forecast your fees before invoices arrive and model the packaging changes that bring them down.',
+    link: { label: 'See scenario planning', href: '/packaging-simulator-solution' },
+  },
+  {
+    q: 'How much does rePurpose cost?',
+    a: 'rePurpose is one flat price, with EPR experts included. It covers your data preparation, reporting in every EPR state and province you sell into, and fee forecasting.',
+    link: { label: 'Talk to a Compliance Specialist about pricing', href: '/contact-us' },
+  },
+  {
+    q: 'Does rePurpose also help with plastic recovery?',
+    a: 'Yes. Through our Verified Plastic Recovery program, brands fund the collection of plastic waste and make verified plastic recovery claims.',
+    link: { label: 'Explore our plastic recovery program', tbc: 'N3: VPR home page URL (in preparation)' },
+  },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<section class="section v2-faq" id="faq">
+  <div class="w-layout-blockcontainer container w-container">
+    <div class="v2-faq_grid">
+      <div class="v2-faq_intro">
+        <div class="content-text_heading w-richtext"><h2>Frequently asked questions</h2></div>
+        <p class="copy">Still have a question? <a href="/contact-us" class="v2-faq_contact">Talk to a Compliance Specialist →</a></p>
+      </div>
+      <div class="v2-faq_list" data-v2-faq>
+        {
+          faqs.map((f, i) => (
+            <div class={`v2-faq_item${i === 0 ? ' is-open' : ''}`}>
+              <h3 class="v2-faq_h">
+                <button class="v2-faq_q" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`v2-faq-a-${i}`} id={`v2-faq-q-${i}`}>
+                  <span>{f.q}</span>
+                  <span class="v2-faq_icon" aria-hidden="true" />
+                </button>
+              </h3>
+              <div class="v2-faq_a" id={`v2-faq-a-${i}`} role="region" aria-labelledby={`v2-faq-q-${i}`}>
+                <div class="v2-faq_inner">
+                  <p>{f.a}</p>
+                  <a href={f.link.href ?? '#'} data-tbc={f.link.tbc} class="team-card_content-link">{f.link.label} →</a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</section>
+
+<script>
+  // Accordion: answers stay in the DOM (collapsed with CSS grid rows), so crawlers and AI tools still read them.
+  document.querySelectorAll<HTMLButtonElement>('[data-v2-faq] .v2-faq_q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.v2-faq_item')!;
+      const open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+</script>
