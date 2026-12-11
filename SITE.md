@@ -34,3 +34,7 @@
 - Links whose URL is still TBC with the client use `href="#"` plus a `data-tbc="…"` note. `grep -r data-tbc src/` lists them.
 - The case-study highlight text (C6) lives in the `highlights` map at the top of `src/components/updated/CaseStudies.astro`. An empty string renders nothing.
 - In V2 every link still waiting on the client uses `href="#"` + `data-tbc="<question id>: …"`. Clicks on them are ignored, they stay keyboard-focusable, and `?tbc=show` outlines them.
+
+## Client preview (Cloudflare Pages)
+- Live at the project `preview-97eca5e0` (generic random name on purpose: no client name in the URL). Not indexed: `noindex` meta in both layouts, `X-Robots-Tag` in `public/_headers`, and `public/robots.txt`.
+- Redeploy after changes: `npm run build && wrangler pages deploy dist --project-name preview-97eca5e0 --branch main`

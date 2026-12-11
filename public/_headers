@@ -1,0 +1,4 @@
+# Cloudflare Pages response headers. Private client preview: never index.
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer

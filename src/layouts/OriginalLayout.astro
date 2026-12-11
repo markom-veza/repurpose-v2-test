@@ -28,6 +28,8 @@ const cssBase = `/${css}/css`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Private client preview: keep out of search engines (also X-Robots-Tag in public/_headers + robots.txt) -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/original/favicon-32.png" />
