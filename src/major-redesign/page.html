@@ -2364,6 +2364,61 @@ dialog::backdrop {
     right: 3%;
   }
 }
+/* Phones: one pinned viewer instead of a bottle in each chapter.
+   The script adds .flow to .journey when the 3D scene runs with motion. */
+.viewer {
+  display: none;
+}
+@media (max-width: 760px) {
+  .flow .slot {
+    display: none;
+  }
+  .flow #benefits {
+    background: var(--mint);
+    padding-top: 0;
+  }
+  /* The bottle passes behind the logo strip and this heading on its way
+     from the hero to the viewer, so neither text sits on top of it. */
+  .flow .benefit-head {
+    background: var(--mint);
+    margin-inline: calc(50% - 50vw);
+    padding: var(--space) calc(50vw - 50%) 28px;
+  }
+  .flow .chapters {
+    margin-top: 0;
+  }
+  .flow .viewer {
+    --viewer: clamp(220px, 42svh, 380px);
+    display: block;
+    position: sticky;
+    top: var(--mast, 64px);
+    z-index: 2;
+    height: var(--viewer);
+    margin-inline: calc(50% - 50vw);
+    background: var(--mint);
+    pointer-events: none;
+  }
+  .flow .viewer:after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: linear-gradient(var(--mint), #f3f8f500);
+  }
+  .flow .chapter {
+    min-height: calc(100svh - var(--mast, 64px) - clamp(220px, 42svh, 380px));
+    justify-content: center;
+    padding-top: 30px;
+  }
+  .flow .chapter + .chapter {
+    border-top: 0;
+  }
+  .flow .copy {
+    padding-bottom: 40px;
+  }
+}
 </style>
     
     
@@ -2943,6 +2998,7 @@ dialog::backdrop {
               </button>
             </div>
             <div class="chapters">
+              <div class="viewer" aria-hidden="true"></div>
               <article class="chapter">
                 <div class="copy">
                   <p class="kicker">Take time back</p>
@@ -5201,10 +5257,19 @@ void main(){
   };
   const slots = all('.slot'),
     slidePanels = all('.scene');
+  const viewer = $('.viewer'),
+    chapterEls = all('.chapter'),
+    chapterList = $('.chapters');
+  let flow = false;
   function measure() {
     const w = document.documentElement.clientWidth,
       h = stage.offsetHeight;
     mobile = compact.matches;
+    // Phones with a running 3D scene: one bottle pinned in .viewer while the
+    // chapters scroll beneath it, instead of a separate bottle per chapter.
+    flow = mobile && !!renderer && !quiet();
+    rail.classList.toggle('flow', flow);
+    rail.style.setProperty('--mast', mast.offsetHeight + 'px');
     const productBox = dims(product),
       zones = slots.map(dims);
     const centers = zones.map((s) => s.y + 0.5 * s.h - 0.53 * h);
@@ -5217,6 +5282,22 @@ void main(){
       end: dims(rail).h,
       panels: slidePanels.map((el) => dims(el.closest('.feature'))),
     };
+    if (flow) {
+      const top = mast.offsetHeight,
+        vh = viewer.offsetHeight,
+        // Centre of the space left under the pinned viewer.
+        textMid = (top + vh + h) / 2,
+        dock = dims(chapterList).y - top;
+      geom.flow = {
+        top,
+        vh,
+        dock,
+        centers: chapterEls.map((el) => {
+          const r = dims(el);
+          return Math.max(dock, r.y + 0.5 * r.h - textMid);
+        }),
+      };
+    }
     renderer?.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(3900000 / (w * h))) * renderScale);
     if (dialog.open && movie) sizeMovie();
     lastPhase = null;
@@ -5234,7 +5315,7 @@ void main(){
       homeY = b.y + b.h * 0.485,
       homeX = b.x + b.w * 0.5;
     const start = Math.max(0, homeY - h * 0.75);
-    const progress = clamp((s - start) / Math.max(1, c[0] - start));
+    let progress = clamp((s - start) / Math.max(1, c[0] - start));
     let p =
       ease(0.13, 0.99, progress) + clamp((s - c[0]) / (c[1] - c[0])) + clamp((s - c[1]) / (c[2] - c[1]));
     const landing = ease(0.02, 0.68, progress),
@@ -5248,7 +5329,37 @@ void main(){
     const bottom = Math.max(0, h * 0.47 - (end - (c[2] + 0.53 * h)));
     y += Math.min(offset, bottom);
     let visibility = 1 - ease(0, 0.22, progress);
-    if (mobile || still) {
+    if (flow && geom.flow) {
+      // One continuous journey: leave the hero, dock in the pinned viewer,
+      // then change form as each chapter scrolls up under it.
+      const f = geom.flow,
+        k = f.centers,
+        v = viewer.getBoundingClientRect(),
+        from = Math.max(0, homeY - h * 0.55),
+        travel = clamp((s - from) / Math.max(1, k[0] - from)),
+        land = ease(0.08, 0.5, travel),
+        dockSize = Math.min(f.vh * 0.98, geom.w * 1.02);
+      progress = travel;
+      visibility = 1 - ease(0, 0.22, travel);
+      p =
+        ease(0.13, 0.99, travel) +
+        clamp((s - k[0]) / Math.max(1, k[1] - k[0])) +
+        clamp((s - k[1]) / Math.max(1, k[2] - k[1]));
+      x = mix(homeX, v.left + v.width * 0.5, land);
+      const vy = mix(homeY - s, v.top + v.height * 0.5, land);
+      y = vy + offset;
+      size = mix(topSize, dockSize, land);
+      // Keep parts from drifting over the chapter text below the viewer.
+      // Fade them out across the viewer's soft bottom edge.
+      const cut = Math.max(v.bottom, vy + size * 0.62) + offset;
+      stage.style.clipPath = 'none';
+      stage.style.webkitMaskImage = stage.style.maskImage =
+        'linear-gradient(#000 ' + (cut - 40) + 'px, transparent ' + (cut + 4) + 'px)';
+      if (lastPhase !== null && Math.abs(lastPhase - p) < 0.33)
+        p = mix(lastPhase, p, 1 - Math.exp(-dt * 17));
+      if (Math.abs(p - Math.round(p)) < 0.0001) p = Math.round(p);
+    } else if (mobile || still) {
+      stage.style.webkitMaskImage = stage.style.maskImage = '';
       // On a narrow screen each object occupies its own in-flow space.
       const targets = [b, ...zones];
       let index = 0,
@@ -5277,6 +5388,7 @@ void main(){
       stage.style.clipPath = 'inset(' + Math.max(0, lo - 12) + 'px 0 ' + Math.max(0, hi - 12) + 'px)';
     } else {
       stage.style.clipPath = 'none';
+      stage.style.webkitMaskImage = stage.style.maskImage = '';
       if (lastPhase !== null && Math.abs(lastPhase - p) < 0.33)
         p = mix(lastPhase, p, 1 - Math.exp(-dt * 17));
       if (Math.abs(p - Math.round(p)) < 0.0001) p = Math.round(p);
